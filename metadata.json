@@ -1,0 +1,5 @@
+{
+  "name": "Hamster Foods Tier Status",
+  "description": "A dashboard for Hamster Foods customers to track their loyalty tier, spending progress, and benefits based on their transaction history over the last 10 days.",
+  "requestFramePermissions": []
+}
