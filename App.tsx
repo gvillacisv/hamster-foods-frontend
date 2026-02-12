@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { getMockCustomerTierData } from './services/mockApi';
+import { getCustomerTierData } from './services/api';
 import type { CustomerData } from './types';
 import TierDisplay from './components/TierDisplay';
 import TierProgress from './components/TierProgress';
@@ -7,6 +8,9 @@ import StatsCard from './components/StatsCard';
 import HistoryLog from './components/HistoryLog';
 import { TIERS, CURRENCY_SYMBOLS } from './constants';
 import CustomerSwitcher from './components/CustomerSwitcher';
+import DataSourceSwitcher from './components/DataSourceSwitcher';
+import ApiErrorDisplay from './components/ApiErrorDisplay';
+import MockDataBanner from './components/MockDataBanner';
 
 const CUSTOMER_IDS = [
   { id: 'customer-001', name: 'Champion' },
@@ -16,25 +20,75 @@ const CUSTOMER_IDS = [
   { id: 'customer-005', name: 'Demoted' },
 ];
 
+type DataSource = 'api' | 'mock';
+
 const App: React.FC = () => {
   const [customerData, setCustomerData] = useState<CustomerData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [currentCustomerId, setCurrentCustomerId] = useState<string>(CUSTOMER_IDS[0].id);
+  
+  const [dataSource, setDataSource] = useState<DataSource>('mock');
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [isFallback, setIsFallback] = useState<boolean>(false);
 
-  const fetchData = useCallback(async (customerId: string) => {
+  const fetchData = useCallback(async (customerId: string, currency: string, source: DataSource, fallback: boolean) => {
     setLoading(true);
-    // The application is currently configured to use mock data.
-    // Currency is hardcoded to 'EUR' as it's an internal backend concern.
-    const data = await getMockCustomerTierData(customerId, 'EUR');
-    setCustomerData(data);
-    setLoading(false);
+    setApiError(null);
+    
+    const useApi = source === 'api' && !fallback;
+
+    try {
+      const data = useApi
+        ? await getCustomerTierData(customerId, currency)
+        : await getMockCustomerTierData(customerId, currency);
+      
+      setCustomerData(data);
+      if (useApi) {
+        setIsFallback(false);
+      }
+    } catch (err) {
+      if (err instanceof Error) {
+        setApiError(err.message || 'Failed to fetch data from the API.');
+      } else {
+        setApiError('An unknown error occurred.');
+      }
+      setCustomerData(null);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
-    fetchData(currentCustomerId);
-  }, [currentCustomerId, fetchData]);
+    fetchData(currentCustomerId, 'EUR', dataSource, isFallback);
+  }, [currentCustomerId, dataSource, isFallback, fetchData]);
+
+  const handleDataSourceChange = (source: DataSource) => {
+    setDataSource(source);
+    setIsFallback(false);
+  };
+
+  const handleRetry = () => {
+    setDataSource('api');
+    setIsFallback(false);
+  };
+
+  const handleUseMockData = () => {
+    setIsFallback(true);
+  };
+
+  const isActuallyUsingMock = dataSource === 'mock' || isFallback;
 
   const renderContent = () => {
+    if (apiError && !isFallback) {
+      return (
+        <ApiErrorDisplay
+          error={apiError}
+          onRetry={handleRetry}
+          onUseMockData={handleUseMockData}
+        />
+      );
+    }
+
     if (loading || !customerData) {
       return (
         <div className="md:col-span-3 flex items-center justify-center min-h-[40vh]">
@@ -84,6 +138,7 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-100 font-sans text-gray-800">
+      {isActuallyUsingMock && <MockDataBanner onRetry={handleRetry} />}
       <header className="bg-white shadow-md sticky top-0 z-10">
         <div className="max-w-4xl mx-auto py-4 px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
           <div>
@@ -93,6 +148,11 @@ const App: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+            <DataSourceSwitcher
+              dataSource={dataSource}
+              onDataSourceChange={handleDataSourceChange}
+              className="w-full sm:w-auto"
+            />
             <CustomerSwitcher
               customers={CUSTOMER_IDS}
               selectedCustomerId={currentCustomerId}

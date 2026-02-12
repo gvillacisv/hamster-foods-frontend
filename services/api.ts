@@ -13,9 +13,18 @@ export const getCustomerTierData = async (customerId: string, currency: string):
   const response = await fetch(url.toString());
   
   if (!response.ok) {
-    const errorBody = await response.text();
-    console.error("API Error Response:", errorBody);
-    throw new Error(`Failed to fetch tier data. Server responded with ${response.status}.`);
+    let detailMessage = '';
+    try {
+      // Try to parse the specific error detail from the API's JSON response
+      const errorData = await response.json();
+      if (errorData && errorData.detail) {
+        detailMessage = `: ${errorData.detail}`;
+      }
+    } catch (e) {
+      // The response might not be JSON, so we can ignore the parse error.
+      // The generic status code is sufficient in that case.
+    }
+    throw new Error(`Server responded with ${response.status}${detailMessage}`);
   }
 
   const data = await response.json();

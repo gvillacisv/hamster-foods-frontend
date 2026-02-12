@@ -9,7 +9,7 @@ const getRelativeDate = (daysAgo: number): string => {
 const mockDatabase: { [key: string]: Omit<CustomerData, 'displayCurrency'> } = {
   'customer-001': {
     customerId: 'customer-001',
-    customerName: 'Champion (Sample)',
+    customerName: 'Champion',
     currentTier: 'Champion',
     currentTotal: 33.50,
     amountToNextTier: 0,
@@ -25,7 +25,7 @@ const mockDatabase: { [key: string]: Omit<CustomerData, 'displayCurrency'> } = {
   },
   'customer-002': {
     customerId: 'customer-002',
-    customerName: 'Loyal (Sample)',
+    customerName: 'Loyal',
     currentTier: 'Loyal',
     currentTotal: 18.00,
     amountToNextTier: 5.00,
@@ -40,7 +40,7 @@ const mockDatabase: { [key: string]: Omit<CustomerData, 'displayCurrency'> } = {
   },
   'customer-003': {
     customerId: 'customer-003',
-    customerName: 'Rookie (Sample)',
+    customerName: 'Rookie',
     currentTier: 'Rookie',
     currentTotal: 10.00,
     amountToNextTier: 5.00,
@@ -54,7 +54,7 @@ const mockDatabase: { [key: string]: Omit<CustomerData, 'displayCurrency'> } = {
   },
   'customer-004': {
     customerId: 'customer-004',
-    customerName: 'Newbie (Sample)',
+    customerName: 'Newbie',
     currentTier: 'No Tier',
     currentTotal: 5.00,
     amountToNextTier: 2.00,
@@ -67,7 +67,7 @@ const mockDatabase: { [key: string]: Omit<CustomerData, 'displayCurrency'> } = {
   },
   'customer-005': {
     customerId: 'customer-005',
-    customerName: 'Demoted (Sample)',
+    customerName: 'Demoted',
     currentTier: 'No Tier',
     currentTotal: 0.00,
     amountToNextTier: 7.00,
