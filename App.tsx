@@ -9,11 +9,11 @@ import { TIERS, CURRENCY_SYMBOLS } from './constants';
 import CustomerSwitcher from './components/CustomerSwitcher';
 
 const CUSTOMER_IDS = [
-  { id: 'c123-e456-i789', name: 'Fuzzy Hamster' },
-  { id: 'customer-001', name: 'Champion Charlie' },
-  { id: 'customer-002', name: 'Loyal Lucy' },
-  { id: 'customer-003', name: 'Rookie Rick' },
-  { id: 'customer-004', name: 'Newbie Nate' },
+  { id: 'customer-001', name: 'Champion' },
+  { id: 'customer-002', name: 'Loyal' },
+  { id: 'customer-003', name: 'Rookie' },
+  { id: 'customer-004', name: 'Newbie' },
+  { id: 'customer-005', name: 'Demoted' },
 ];
 
 const App: React.FC = () => {
